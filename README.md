@@ -1,5 +1,7 @@
 # HiCVerse showcase
 
+[![notebooks](https://github.com/zenteka/hicverse-showcase/actions/workflows/notebooks.yml/badge.svg)](https://github.com/zenteka/hicverse-showcase/actions/workflows/notebooks.yml)
+
 Worked examples for **[HiCVerse](https://hicverse.unil.ch)**, a public web platform and REST API for a
 harmonised atlas of **1,040 human Hi-C maps**. Every map was reprocessed the same way (hg38, cis ICE
 balancing, cooltools observed/expected) and the pixels sit in one Delta Lake table. You can query
