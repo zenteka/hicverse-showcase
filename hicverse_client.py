@@ -69,6 +69,20 @@ def _detail(resp: requests.Response) -> str:
         return resp.text[:2000]
 
 
+# Retries for the proxy's plain-text 404 during a deploy window (not for API 404s,
+# which carry a JSON "detail").
+_GATEWAY_404_TRIES = 3
+_GATEWAY_404_BACKOFF = 2.0
+
+
+def _is_gateway_404(resp: requests.Response) -> bool:
+    return (
+        resp.status_code == 404
+        and "json" not in resp.headers.get("Content-Type", "")
+        and resp.text.strip() == "404 page not found"
+    )
+
+
 def _read_parquet(content: bytes, backend: str = "pandas"):
     if backend == "polars":
         import polars as pl
@@ -82,7 +96,7 @@ class HiCVerse:
 
     Every request goes through one ``requests.Session`` with a fixed user agent,
     a timeout and retries with exponential backoff on 429/5xx (idempotent
-    methods only). ``calls`` counts the HTTP requests made, so a notebook can
+    methods only) and on the proxy's bare 404 seen while the API redeploys. ``calls`` counts the HTTP requests made, so a notebook can
     report its footprint on the server.
     """
 
@@ -120,8 +134,18 @@ class HiCVerse:
     def _request(self, method: str, path: str, **kw) -> requests.Response:
         url = f"{self.base_url}/{path.lstrip('/')}"
         kw.setdefault("timeout", self.timeout)
-        self.calls += 1
-        resp = self.session.request(method, url, **kw)
+        for attempt in range(_GATEWAY_404_TRIES):
+            self.calls += 1
+            resp = self.session.request(method, url, **kw)
+            if not _is_gateway_404(resp) or attempt == _GATEWAY_404_TRIES - 1:
+                break
+            # The reverse proxy answers a bare "404 page not found" while the API
+            # container restarts during a deploy: wait briefly and try again.
+            time.sleep(_GATEWAY_404_BACKOFF * 2**attempt)
+            for f in kw.get("files") or {}:
+                fh = kw["files"][f][1]
+                if hasattr(fh, "seek"):
+                    fh.seek(0)
         if resp.status_code == 403 and "/files/" in path:
             raise EmbargoError(
                 403,

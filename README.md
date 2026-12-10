@@ -12,7 +12,7 @@ The outputs you see were produced by those live calls.
 | Notebook | What it shows | API calls |
 |---|---|---|
 | [`01_cohort_compare`](notebooks/01_cohort_compare.ipynb) | The *IKZF1* (Ikaros) locus in 86 healthy lymphoid vs 89 healthy epithelial maps: group-median O/E split heatmap, log₂ ratio, and the *IKZF1* promoter's contact profile in five lineages | 8 |
-| [`02_contact_decay`](notebooks/02_contact_decay.ipynb) | P(s) and its local slope for **all 1,040 maps in one request**, lineage medians with neural maps highlighted, and why lab of origin has to be modelled (statsmodels mixed model) | 1 |
+| [`02_contact_decay`](notebooks/02_contact_decay.ipynb) | P(s) and its local slope for **all 1,040 maps in one request**, lineage medians with neural maps highlighted, and why lab of origin has to be modelled (anonymised labs, statsmodels mixed model) | 1 |
 | [`03_your_loops_across_the_atlas`](notebooks/03_your_loops_across_the_atlas.ipynb) | Upload a BEDPE loop list, get a loops × maps O/E matrix for a 45-map cohort, and compare loop strength by lineage | 7 |
 
 ### 01 · *IKZF1* in lymphoid vs epithelial cells
@@ -51,7 +51,7 @@ loops = hv.export_loops("data/dummy_loops_chr1_10kbp.tsv", "chr1", ids[:20])
 `hicverse_client.py` is one file. It covers metadata and client-side cohort selection, region slices,
 group comparisons, promoter profiles and heatmaps, contact decay, and the asynchronous region and loop
 exports (submit, poll, download Parquet into pandas or polars). Every request uses a fixed user agent,
-a timeout, and retries with backoff on 429/5xx. A rejected request (400/422) raises an error with the
+a timeout, and retries with backoff on 429/5xx (and briefly on the proxy's bare 404 during a redeploy). A rejected request (400/422) raises an error with the
 server's message, which lists the parameters or values the endpoint accepts.
 
 ## Using the API politely
@@ -74,12 +74,13 @@ these responses.
 
 - Web platform: <https://hicverse.unil.ch>
 - API reference (OpenAPI / Swagger): <https://hicverse.unil.ch/api/docs> · schema: <https://hicverse.unil.ch/api/openapi.json>
+<!-- TODO: replace with the CSOgroup page Karol provides -->
 - Computational Systems Oncology group (CSOgroup): <https://github.com/CSOgroup> · University of Lausanne: <https://www.unil.ch>
 - Preprint: *coming soon*
 
 ## Citation
 
-> Piera K. *et al.* HiCVerse: a harmonised atlas of human Hi-C maps. *Preprint, coming soon.*
+> Piera K. *et al.* HiCVerse: a human-in-the-loop, self-updating platform for 3D genomics. *Preprint in preparation.*
 
 If you use HiCVerse before the preprint is out, please cite the website (https://hicverse.unil.ch).
 
