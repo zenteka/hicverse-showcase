@@ -1,0 +1,40 @@
+name: notebooks
+
+# Re-run the showcase notebooks against the live HiCVerse API to make sure they
+# still work. Outputs are not committed back.
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notebooks
+  cancel-in-progress: true
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install requirements
+        run: pip install -r requirements.txt
+      - name: Execute notebooks
+        env:
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p /tmp/executed
+          for nb in notebooks/*.ipynb; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute "$nb" \
+              --output-dir /tmp/executed \
+              --ExecutePreprocessor.timeout=600
+            echo "::endgroup::"
+          done

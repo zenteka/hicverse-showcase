@@ -1,0 +1,16 @@
+# environments
+.venv/
+venv/
+env/
+_pydeps/
+# caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# local data / exports
+*.parquet
+.env
+.DS_Store
