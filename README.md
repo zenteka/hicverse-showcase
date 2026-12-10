@@ -74,8 +74,7 @@ these responses.
 
 - Web platform: <https://hicverse.unil.ch>
 - API reference (OpenAPI / Swagger): <https://hicverse.unil.ch/api/docs> · schema: <https://hicverse.unil.ch/api/openapi.json>
-<!-- TODO: replace with the CSOgroup page Karol provides -->
-- Computational Systems Oncology group (CSOgroup): <https://github.com/CSOgroup> · University of Lausanne: <https://www.unil.ch>
+- Developed in the Computational Systems Oncology group, University of Lausanne: <https://hicverse.unil.ch>
 - Preprint: *coming soon*
 
 ## Citation
